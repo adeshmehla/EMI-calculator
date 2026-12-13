@@ -1,5 +1,5 @@
 import type { ChangeEvent } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { AlertCircle, RotateCcw } from 'lucide-react';
 import type {
   LoanField,
   LoanFormValues,
@@ -10,6 +10,14 @@ import {
   formatTenureLabel,
   parseFormattedNumber,
 } from '../utils/formatCurrency';
+
+const TENURE_PRESETS = [
+  { months: '12', label: '1Y' },
+  { months: '36', label: '3Y' },
+  { months: '60', label: '5Y' },
+  { months: '120', label: '10Y' },
+  { months: '240', label: '20Y' },
+] as const;
 
 interface LoanInputsProps {
   values: LoanFormValues;
@@ -140,7 +148,8 @@ export function LoanInputs({
           </div>
           {errors.principal ? (
             <p id="loan-amount-error" className="field-error" role="alert">
-              {errors.principal}
+              <AlertCircle size={14} aria-hidden="true" />
+              <span>{errors.principal}</span>
             </p>
           ) : (
             <p id="loan-amount-hint" className="field-hint">
@@ -180,7 +189,8 @@ export function LoanInputs({
           </div>
           {errors.annualRate ? (
             <p id="interest-rate-error" className="field-error" role="alert">
-              {errors.annualRate}
+              <AlertCircle size={14} aria-hidden="true" />
+              <span>{errors.annualRate}</span>
             </p>
           ) : (
             <p id="interest-rate-hint" className="field-hint">
@@ -218,7 +228,8 @@ export function LoanInputs({
           </div>
           {errors.tenureMonths ? (
             <p id="loan-tenure-error" className="field-error" role="alert">
-              {errors.tenureMonths}
+              <AlertCircle size={14} aria-hidden="true" />
+              <span>{errors.tenureMonths}</span>
             </p>
           ) : (
             <p id="loan-tenure-hint" className="field-hint">
@@ -227,6 +238,22 @@ export function LoanInputs({
                 : 'Enter loan duration in months (12 months = 1 year)'}
             </p>
           )}
+          <div className="tenure-presets" role="group" aria-label="Quick tenure presets">
+            {TENURE_PRESETS.map((preset) => {
+              const isActive = values.tenureMonths === preset.months;
+              return (
+                <button
+                  key={preset.months}
+                  type="button"
+                  className={`preset-btn ${isActive ? 'is-active' : ''}`}
+                  onClick={() => onFieldChange('tenureMonths', preset.months)}
+                  aria-pressed={isActive}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

@@ -57,12 +57,15 @@ export function EmiCalculator() {
     }
   });
 
+  const parsedRate = Number(values.annualRate);
+  const parsedTenure = Number(values.tenureMonths);
+
   const result = hasErrors
     ? null
     : calculateEmi(
         parseFormattedNumber(values.principal),
-        Number(values.annualRate),
-        Number(values.tenureMonths),
+        parsedRate,
+        parsedTenure,
       );
 
   const isModified =
@@ -100,7 +103,11 @@ export function EmiCalculator() {
         onFieldBlur={handleFieldBlur}
         onReset={handleReset}
       />
-      <EmiResults result={result} />
+      <EmiResults
+        result={result}
+        annualRate={result ? parsedRate : undefined}
+        tenureMonths={result ? parsedTenure : undefined}
+      />
     </div>
   );
 }

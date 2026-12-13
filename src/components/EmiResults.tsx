@@ -4,9 +4,11 @@ import { formatINR } from '../utils/formatCurrency';
 
 interface EmiResultsProps {
   result: EmiCalculationResult | null;
+  annualRate?: number;
+  tenureMonths?: number;
 }
 
-export function EmiResults({ result }: EmiResultsProps) {
+export function EmiResults({ result, annualRate, tenureMonths }: EmiResultsProps) {
   if (!result) {
     return (
       <section
@@ -36,12 +38,24 @@ export function EmiResults({ result }: EmiResultsProps) {
       aria-labelledby="results-heading"
       aria-live="polite"
     >
-      <div className="results-top">
-        <h2 id="results-heading" className="results-eyebrow">
-          Monthly EMI
+      <div className="card-header results-card-header">
+        <h2 id="results-heading" className="card-title">
+          Repayment Summary
         </h2>
-        <p className="emi-amount">{formatINR(result.monthlyEmi)}</p>
-        <p className="emi-caption">Payable every month</p>
+        {annualRate !== undefined && tenureMonths !== undefined && (
+          <span className="terms-tag">
+            {annualRate}% p.a. · {tenureMonths} {tenureMonths === 1 ? 'mo' : 'mos'}
+          </span>
+        )}
+      </div>
+
+      <div className="results-top">
+        <p className="results-eyebrow">Monthly EMI</p>
+        <p className="emi-amount">
+          {formatINR(result.monthlyEmi)}
+          <span className="emi-unit"> / mo</span>
+        </p>
+        <p className="emi-caption">Equal monthly installment</p>
       </div>
 
       <dl className="summary-list">
@@ -83,11 +97,15 @@ export function EmiResults({ result }: EmiResultsProps) {
         <div className="breakdown-legend">
           <div className="legend-item">
             <span className="legend-dot dot-principal" aria-hidden="true" />
-            <span className="legend-label">Principal ({result.principalPercentage}%)</span>
+            <span className="legend-label">
+              Principal ({result.principalPercentage}%)
+            </span>
           </div>
           <div className="legend-item">
             <span className="legend-dot dot-interest" aria-hidden="true" />
-            <span className="legend-label">Interest ({result.interestPercentage}%)</span>
+            <span className="legend-label">
+              Interest ({result.interestPercentage}%)
+            </span>
           </div>
         </div>
       </div>
